@@ -1,0 +1,21 @@
+/* EcBiz — the opening film's frame (ecbiz-intro.js draws the film itself). */
+html.ecbiz-intro { overflow: hidden; }
+html.ecbiz-intro::before { content: ''; position: fixed; inset: 0; z-index: 2147483600; background: #f0e8d5; }
+html.ecbiz-intro-business::before { background: #13281f; }
+html.ecbiz-intro.ecbiz-mounted::before { display: none; }
+.ecbiz-film { position: fixed; inset: 0; z-index: 2147483601; background: #f0e8d5; color: #1c2a48; opacity: 1; transition: opacity 0.9s ease; }
+.ecbiz-film-business { background: #13281f; color: #efe6cf; }
+.ecbiz-film.done { opacity: 0; pointer-events: none; }
+.ecbiz-film canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ecbiz-film-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ecbiz-film button.ecbiz-film-skip, .ecbiz-film button.ecbiz-film-enter { -webkit-appearance: none; appearance: none; box-shadow: none !important; border-radius: 0 !important; min-height: 0; line-height: 1.3; text-transform: none; font-weight: 400; }
+.ecbiz-film button { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; color: inherit; cursor: pointer; }
+.ecbiz-film-skip { position: absolute; top: clamp(26px, 4.2vmin, 46px); right: clamp(30px, 5vmin, 60px); padding: 8px 12px; border: 0 !important; background: none !important; font-size: 15px; font-style: italic; opacity: 0.72; transition: opacity 0.2s ease; }
+.ecbiz-film-skip:hover, .ecbiz-film-skip:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.ecbiz-film-enter { position: absolute; left: 50%; bottom: clamp(48px, 9vh, 96px); transform: translateX(-50%); padding: 14px 46px; border: 1px solid #a07d34; outline: 1px solid rgba(160, 125, 52, 0.45); outline-offset: 4px; background: rgba(240, 232, 213, 0.6) !important; color: #1c2a48 !important; font-size: 19px; letter-spacing: 0.02em; white-space: nowrap; animation: ecbiz-in 1s ease both; transition: background 0.25s ease, outline-offset 0.25s ease; }
+.ecbiz-film-business .ecbiz-film-enter { border-color: #c6a259; outline-color: rgba(198, 162, 89, 0.45); background: rgba(19, 40, 31, 0.6) !important; color: #efe6cf !important; }
+.ecbiz-film-enter:hover, .ecbiz-film-enter:focus-visible { background: rgba(160, 125, 52, 0.16) !important; outline-offset: 6px; }
+.ecbiz-film button:focus-visible { outline: 1.5px solid currentColor; outline-offset: 4px; }
+.ecbiz-film-enter[hidden], .ecbiz-film-skip[hidden] { display: none; }
+@keyframes ecbiz-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (max-width: 600px) { .ecbiz-film-enter { padding: 12px 30px; font-size: 17px; } .ecbiz-film-skip { top: 22px; right: 22px; font-size: 14px; } }
