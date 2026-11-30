@@ -1,0 +1,44 @@
+/* Fresh Economics and Business: the entrance film's overlay (salon.js). */
+@font-face { font-family: 'Salon Cormorant'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Salon Cormorant'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Salon Cormorant'; font-style: italic; font-weight: 500; font-display: swap; src: url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Salon Cinzel'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/cinzel-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Salon Cinzel'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/cinzel-latin-600-normal.woff2) format('woff2'); }
+
+/* until the film starts, a dark cover hides the page (the page's own <head> script adds the class) */
+html.salon-on { overflow: hidden; }
+html.salon-on::after { content: ''; position: fixed; inset: 0; z-index: 2147483000; background: #0b0705; }
+
+.salon { position: fixed; inset: 0; z-index: 2147483001; background: #0b0705; color: #f3e6c8; overflow: hidden; cursor: pointer; transition: opacity 1s ease; -webkit-tap-highlight-color: transparent; }
+.salon.salon-out { opacity: 0; pointer-events: none; }
+.salon-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.8s ease; }
+.salon.salon-live .salon-gl { opacity: 1; }
+
+.salon-title { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); text-align: center; pointer-events: none; opacity: 0; transition: opacity 1.1s ease, transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.salon-title.on { opacity: 1; transform: translateY(-50%); }
+.salon-title.end { top: auto; bottom: 9vh; transform: none; }
+.salon-title p { margin: 0; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85); }
+.salon-kicker { font-family: 'Salon Cinzel', Cinzel, Georgia, serif; font-weight: 500; font-size: clamp(14px, 1.5vw, 20px); letter-spacing: 0.42em; padding-left: 0.42em; color: #d7b56c; }
+.salon-h { font-family: 'Salon Cinzel', Cinzel, Georgia, serif; font-weight: 600; font-size: clamp(46px, 8vw, 118px); line-height: 1.05; letter-spacing: 0.08em; padding-left: 0.08em; margin-top: 10px !important;
+  background: linear-gradient(180deg, #fbe7b0 0%, #e2b965 48%, #a8782e 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.7)); }
+.salon-motto { font-family: 'Salon Cormorant', 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: clamp(18px, 2vw, 28px); color: #ead9b4; margin-top: 12px !important; }
+.salon-title.end .salon-h { font-size: clamp(36px, 5vw, 72px); }
+
+.salon-cap { position: absolute; left: clamp(22px, 6vw, 96px); bottom: clamp(26px, 8vh, 84px); max-width: min(640px, 86vw); pointer-events: none; opacity: 0; transform: translateY(10px); transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.salon-cap.on { opacity: 1; transform: none; }
+.salon-cap::before { content: ''; display: block; width: 72px; height: 1px; margin-bottom: 16px; background: linear-gradient(90deg, #d7b56c, rgba(215, 181, 108, 0)); }
+.salon-cap p { margin: 0; text-shadow: 0 1px 16px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.8); }
+.salon-name { font-family: 'Salon Cinzel', Cinzel, Georgia, serif; font-weight: 600; font-size: clamp(24px, 2.6vw, 40px); letter-spacing: 0.06em; color: #f1dca6; }
+.salon-work { font-family: 'Salon Cormorant', 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: clamp(16px, 1.45vw, 21px); color: #d8c49a; margin-top: 6px !important; }
+.salon-line { font-family: 'Salon Cormorant', 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(18px, 1.7vw, 25px); line-height: 1.35; color: #f6ecd6; margin-top: 12px !important; }
+
+.salon-skip { position: absolute; right: clamp(16px, 3vw, 40px); bottom: clamp(18px, 4vh, 40px); padding: 9px 18px; border: 1px solid rgba(215, 181, 108, 0.55); border-radius: 999px; background: rgba(12, 8, 5, 0.45);
+  font-family: 'Salon Cormorant', 'Cormorant Garamond', Georgia, serif; font-size: 17px; font-weight: 600; letter-spacing: 0.04em; color: #ecd9ae; cursor: pointer; opacity: 0.75; transition: opacity 0.25s ease, background 0.25s ease; }
+.salon-skip:hover, .salon-skip:focus-visible { opacity: 1; background: rgba(40, 26, 12, 0.7); }
+.salon-skip:focus-visible { outline: 1.5px solid #ecd9ae; outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .salon-cap { left: 20px; right: 20px; bottom: 74px; max-width: none; }
+  .salon-line { font-size: 17px; }
+  .salon-skip { bottom: 20px; right: 50%; transform: translateX(50%); }
+}

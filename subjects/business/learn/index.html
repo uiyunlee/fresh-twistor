@@ -6,6 +6,10 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: blob: data:; media-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="../../../fresh.svg" type="image/svg+xml">
+<!-- the entrance film (../../salon): once a visit, opened at the start, not for reduced motion -->
+<link rel="stylesheet" href="../../salon/salon.css?v=1">
+<script>(function(){try{var h=location.hash.replace(/^#\/?/,''),q=/[?&]salonT=/.test(location.search),rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(q||(!sessionStorage.getItem('salon.business')&&!rm&&(!h||h==='start'||h==='home'||h==='enter'))){var r=document.documentElement;r.classList.add('salon-on');setTimeout(function(){var s=window.SalonIntro;if(!s||!s.playing)r.classList.remove('salon-on')},8000)}}catch(e){}})();</script>
+<script defer src="../../salon/salon.js?v=1" data-subject="business"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="EcBiz Business: Cambridge IGCSE Business Studies lessons, one-page sheets, live models, key terms, flashcards and 12,000 questions, with exam practice and local AI marking.">
 <title>EcBiz Business</title>
