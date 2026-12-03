@@ -668,7 +668,8 @@ void main() {
       for (let i = 0; i < 4; i++) { w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); const d = target(w, h), u = target(w, h); if (!d || !u) { direct = true; return; } lv.push({ d, u }); }
     }
     function resize() {
-      const cw = cv.clientWidth || innerWidth, ch = cv.clientHeight || innerHeight;
+      const zm = cv.currentCSSZoom || 1;                                                // a zoomed page (the text-size setting) shows the canvas larger: draw it at that size
+      const cw = (cv.clientWidth || innerWidth) * zm, ch = (cv.clientHeight || innerHeight) * zm;
       dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / Math.max(1, cw * ch))) * scale;
       const nw = Math.max(2, Math.round(cw * dpr)), nh = Math.max(2, Math.round(ch * dpr));
       if (nw === W && nh === H && (rtS || direct)) return;
