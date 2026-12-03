@@ -51,6 +51,13 @@
   .hh-film .tw-film-eq.long { display: none; }
 }
 
+/* the reading settings' text size zooms #view (css/v5.css, js/v6.js). Zoom scales every length, the full-width picture's
+   50vw included, which pushed the home's words off the left edge and its caption off the right: undo the zoom on that
+   margin, and on the picture's height */
+html.rs-z1 { --rz: 1.1; } html.rs-z2 { --rz: 1.22; } html.rs-z3 { --rz: 1.38; }
+html[class*="rs-z"] .hh.gx { margin-inline: calc(50% - 50vw / var(--rz, 1)); min-height: calc(clamp(540px, 80vh, 720px) / var(--rz, 1)); }
+html[class*="rs-z"] .hh.gx.tw-home-film { min-height: calc(clamp(600px, 92vh, 920px) / var(--rz, 1)); }
+
 /* ---------- the lit page: notes ---------- */
 /* in the dark theme the pane takes the light theme's colours, so every part of it (buttons, boxes, maths) follows */
 html:not([data-theme="light"]) body[data-page="topic"] :is(#pane-notes, #pane-practice) {
@@ -120,6 +127,10 @@ body[data-page="topic"] #pane-practice :is(.pcq-sol, .pcq-hints, .psol, .pcq-fb)
 body[data-page="topic"] #pane-practice .pcq-n { color: color-mix(in oklab, var(--strand, #58c4dd) 50%, #10122a); }
 body[data-page="topic"] #pane-practice .pcq-act .btn.primary { background: #23306b; border-color: #23306b; color: #ffffff; }
 body[data-page="topic"] #pane-practice .pcq-act .btn.primary:hover { background: #2f3f88; border-color: #2f3f88; }
+
+/* the reading settings still win inside the lit pages */
+html.rs-loose body[data-page="topic"] #pane-notes :is(p, li, dd, dt, summary), html.rs-loose body[data-page="topic"] #pane-practice :is(.pcq-q, .exq-q) { line-height: 1.9; }
+body[data-page="topic"] #pane-practice .qz-foot { flex-wrap: wrap; row-gap: 8px; }
 
 /* phones */
 @media (max-width: 600px) {
