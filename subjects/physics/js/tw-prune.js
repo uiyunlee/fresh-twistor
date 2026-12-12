@@ -94,7 +94,7 @@ window.WL.twPost = function () {
 window.WL.tourSteps = function (h) {
   const NAV = h.NAV;
   const rings = '<svg viewBox="0 0 64 40" width="64" height="40"><defs><linearGradient id="tt-g" x1="0" x2="1"><stop offset="0" stop-color="#5cd6ff"/><stop offset="0.5" stop-color="#9a8cff"/><stop offset="1" stop-color="#ff7fc9"/></linearGradient></defs><circle cx="24" cy="20" r="15" fill="none" stroke="url(#tt-g)" stroke-width="3"/><circle cx="40" cy="20" r="15" fill="none" stroke="url(#tt-g)" stroke-width="3"/></svg>';
-  const steps4 = '<span class="tt-steps"><b><i>1</i>Watch</b><b><i>2</i>Explore</b><b><i>3</i>Learn</b><b><i>4</i>Derive</b><b><i>5</i>Practise</b><b><i>6</i>Revise</b></span>';
+  const steps4 = '<span class="tt-steps"><b><i>1</i>Watch</b><b><i>2</i>Learn</b><b><i>3</i>Derive</b><b><i>4</i>Practise</b><b><i>5</i>Revise</b></span>';
   return {
     home: [
       { title: 'Welcome to Twistor', art: rings, body: 'Physics from Key Stage 3 to Cambridge IGCSE and AS & A Level. Here is how it works, in a few quick steps.', next: 'Show me' },
@@ -105,7 +105,7 @@ window.WL.tourSteps = function (h) {
       { title: 'Where shall we start?', art: rings, body: 'Not sure? A few quick questions find your stage in about three minutes.', end: [['Find my level', '#level'], ['Choose a stage', '#physics']] }
     ],
     topic: [
-      { at: ['.glance ol.study'], title: 'Every topic, six steps', art: steps4, body: 'Go from left to right. Tap a step to open it. Explore lets you turn and change a 3D model; Revise has study methods and games.' },
+      { at: ['.glance ol.study'], title: 'Every topic, five steps', art: steps4, body: 'Go from left to right. Tap a step to open it. Revise has study methods and games, and the drawing behind the title turns if you drag it.' },
       { at: ['.tw-side ol', '.tw-side-tog'], title: 'The rest of the unit', body: 'Every topic in this unit, in order. A tick means you marked it understood.' },
       { at: ['#tt-practice'], title: 'Practise', body: 'Type your answer and it is checked at once. A wrong number gets a hint about what slipped.' },
       { at: ['.glance .ustate'], title: 'Got it? Mark it', body: 'The topic comes back for a quick review in a few days, so it sticks.', last: 'Got it' }

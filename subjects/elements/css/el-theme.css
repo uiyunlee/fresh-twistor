@@ -70,5 +70,5 @@
 :root[data-theme="light"] .step.on { background: #1d1d1f; color: #fff; }
 :root[data-theme="light"] .step.on small { color: rgba(255,255,255,.7); }
 :root[data-theme="light"] .step.on:not(.done) .step-i { border-color: #fff; }
-:root[data-theme="light"] .lb.tab-watch, :root[data-theme="light"] .lb.tab-explore { background: #fff; }
+:root[data-theme="light"] .lb.tab-watch { background: #fff; }
 :root[data-theme="light"] .pn { background: #fff; border-top-color: rgba(0,0,0,.08); }

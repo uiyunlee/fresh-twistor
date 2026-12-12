@@ -1,8 +1,11 @@
-/* Fresh — Explore: a small 3D scene for each topic, drawn in fine lines, that the student turns, zooms and changes.
+/* Fresh — Explore: a small 3D scene for each topic, drawn in fine lines.
    Shared by Elements (subjects/elements/js/el-explore.js, mathematics) and Twistor (subjects/physics/js/tw-explore.js,
    physics), in the look of Elements' opening film: thin anti-aliased lines on the page's own ground, depth shown by
-   fading, no glow and no flashes. A scene draws only while its tab is open and it is on screen, stops when the student
-   leaves the page, and starts paused for people who ask for reduced motion.
+   fading, no glow and no flashes.
+   FX.mount(host, scene, { bg: true }) is how the sites use it: the scene sits faintly behind a lesson's title, still and
+   without words. The student turns it by dragging; a scene that moves with time plays while they hold it and for a
+   moment after, then rests (never for reduced motion). It is drawn again only on a turn, a resize or a screen change.
+   Without bg, the scene comes with its sliders, choices and live line, and turns gently until it is touched.
    A kind of scene, FX.def(name, kind):
      p      sliders [[key, label, min, max, step, value, unit, show]]; show(v) writes the value (default: a trimmed number)
      ch     choices [[key, label, [[value, text], …], value]]
@@ -11,7 +14,8 @@
      read(S)       the live line under the scene (HTML)
      anim          true if it moves with time; view: { yaw, pitch, dist, at: [x, y, z], r }
    A topic's scene: { k: kind, t: title, tip: what to try, p: { key: value | [min, max, step, value] | { label } },
-     o: options for the kind }. FX.mount(host, scene, { pal }) draws it into host; it returns { destroy() }. */
+     o: options for the kind }. FX.mount(host, scene, { pal, bg }) draws it into host; it returns { destroy() }.
+   A kind that moves with time may give t0, the moment its still picture shows (default 1.6 s). */
 (function () {
   'use strict';
   const FX = (window.FreshExplore = window.FreshExplore || {});
@@ -169,13 +173,15 @@
 .fe-c button[aria-pressed="true"]{background:var(--fx-on,#e9ecf3);color:var(--fx-on-ink,#111);border-color:transparent}
 .fe-read{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--fx-read,rgba(128,128,128,.1));font-variant-numeric:tabular-nums;line-height:1.6;min-height:1.6em}
 .fe-read i{font-family:'Times New Roman',serif;font-size:1.08em}
-@media (max-width:640px){.fe-stage{aspect-ratio:1/1.02;border-radius:14px}.fe-hint{display:none}.fe-ctl{grid-template-columns:1fr}}`;
+@media (max-width:640px){.fe-stage{aspect-ratio:1/1.02;border-radius:14px}.fe-hint{display:none}.fe-ctl{grid-template-columns:1fr}}
+.fe-bgv{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.fe-bgv:active{cursor:grabbing}`;
   const addCss = () => { if (document.getElementById('fe-css')) return; const s = document.createElement('style'); s.id = 'fe-css'; s.textContent = CSS; document.head.appendChild(s); };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------- a scene on the page ---------- */
   FX.mount = function (host, scene, opts = {}) {
-    const kind = K[scene.k]; if (!kind) { host.innerHTML = '<p class="fe-what">This scene is still being made.</p>'; return { destroy() {} }; }
+    const kind = K[scene.k], bg = !!opts.bg;
+    if (!kind) { if (!bg) host.innerHTML = '<p class="fe-what">This scene is still being made.</p>'; return { destroy() {} }; }
     addCss();
     /* the sliders and choices, with the topic's own ranges and values */
     const kp = typeof kind.p === 'function' ? kind.p(scene) : kind.p || [], kc = typeof kind.ch === 'function' ? kind.ch(scene) : kind.ch || [];
@@ -192,9 +198,10 @@
     defaults();
     const view0 = Object.assign({ yaw: 0.55, pitch: 0.32, at: [0, 0, 0], r: 4, fov: 0.62 }, typeof kind.view === 'function' ? kind.view(scene) : kind.view || {}, scene.view || {});
     if (!view0.dist) view0.dist = (1.18 * view0.r) / Math.tan(view0.fov / 2);
-    const cam = { yaw: view0.yaw, pitch: view0.pitch, zoom: 1 };
+    /* opts.cam, if given, keeps the student's turn (and the moment shown) when the scene is drawn again later */
+    const z0 = bg ? 1.15 : 1, cam = opts.cam || {}; if (cam.yaw == null) Object.assign(cam, { yaw: view0.yaw, pitch: view0.pitch, zoom: z0 });
     const show = (s, v) => (s.show ? s.show(v) : FX.n(v, Math.max(0, -Math.floor(Math.log10(s.step) + 1e-9)))) + (s.unit ? (s.unit[0] === '°' || s.unit[0] === '%' ? '' : ' ') + s.unit : '');
-    host.innerHTML = `<figure class="fe">
+    host.innerHTML = bg ? '<canvas class="fe-bgv" aria-hidden="true"></canvas>' : `<figure class="fe">
       ${scene.t ? `<h3 class="fe-h">${esc(scene.t)}</h3>` : ''}${scene.what ? `<p class="fe-what">${scene.what}</p>` : ''}
       <div class="fe-stage"><canvas class="fe-cv" tabindex="0" role="img" aria-label="${esc((scene.t || 'Scene') + '. Drag to turn it; the controls below change it.')}"></canvas>
         <div class="fe-tools"><button type="button" class="fe-play" aria-pressed="false">Pause</button><button type="button" class="fe-reset">Reset</button></div>
@@ -203,15 +210,19 @@
       <div class="fe-ctl">${cs.filter((c) => !c.hide).map((c) => `<div class="fe-c" role="group" aria-label="${esc(c.label)}"><span>${esc(c.label)}</span>${c.opts.map(([v, txt]) => `<button type="button" data-ck="${esc(c.key)}" data-cv="${esc(v)}" aria-pressed="${v === S.P[c.key]}">${txt}</button>`).join('')}</div>`).join('')}
         ${ps.map((s) => `<label class="fe-s"><span>${s.label}</span><input type="range" data-k="${esc(s.key)}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.value}"><output>${show(s, s.value)}</output></label>`).join('')}</div>
       <p class="fe-read" aria-live="polite"></p></figure>`;
-    const cv = host.querySelector('.fe-cv'), ctx = cv.getContext('2d'), stage = host.querySelector('.fe-stage'), readEl = host.querySelector('.fe-read'), playB = host.querySelector('.fe-play');
-    let dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.6 : 2), W = 1, H = 1, alive = true, raf = 0, last = 0, visible = true, geo = null, dirty = true, spin = !REDUCED && !scene.still, slowT = 0, sway = 0;
-    S.playing = !REDUCED;
+    const cv = host.querySelector(bg ? '.fe-bgv' : '.fe-cv'), ctx = cv.getContext('2d'), stage = bg ? host : host.querySelector('.fe-stage'), readEl = host.querySelector('.fe-read'), playB = host.querySelector('.fe-play');
+    let dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.6 : 2), W = 1, H = 1, alive = true, raf = 0, last = 0, visible = true, geo = null, dirty = true, spin = !bg && !REDUCED && !scene.still, slowT = 0, sway = 0;
+    S.playing = !bg && !REDUCED;
+    /* behind a title the scene rests at one moment, and moves only while the student holds it (and a moment after) */
+    if (bg && kind.anim) S.t = cam.t != null ? cam.t : kind.t0 != null ? kind.t0 : 1.6;
+    let sleepT = 0;
+    const wake = () => { if (!bg || REDUCED || !kind.anim) return; clearTimeout(sleepT); if (!S.playing) { S.playing = true; last = 0; } sleepT = setTimeout(() => { S.playing = false; }, 2600); };
     const pal = () => { const light = document.documentElement.dataset.theme === 'light', P = Object.assign({}, DEF[light ? 'light' : 'dark'], ((opts.pal || {})[light ? 'light' : 'dark']) || {}); const out = {}; for (const k in P) out[k] = hexRGB(P[k]); return out; };
     let COL = pal(), BG = [0, 0, 0];
     const bgOf = () => { let el = stage; while (el && el !== document.documentElement) { const c = getComputedStyle(el).backgroundColor, m = c && c.match(/rgba?\(([^)]+)\)/); if (m) { const v = m[1].split(',').map(parseFloat); if (v.length < 4 || v[3] > 0.5) return v.slice(0, 3); } el = el.parentElement; } return document.documentElement.dataset.theme === 'light' ? [255, 255, 255] : [0, 0, 0]; };
     const rgb = (c) => COL[c] || (c && c[0] === '#' ? hexRGB(c) : COL.a);
     if (kind.init) kind.init(S);
-    const setRead = () => { if (dirty || !geo) build(); if (kind.read) { const h = kind.read(S); if (h !== readEl._h) { readEl._h = h; readEl.innerHTML = h; } } else readEl.hidden = true; };
+    const setRead = () => { if (!readEl) return; if (dirty || !geo) build(); if (kind.read) { const h = kind.read(S); if (h !== readEl._h) { readEl._h = h; readEl.innerHTML = h; } } else readEl.hidden = true; };
     const build = () => { const g = new G(S); kind.build(g, S); geo = g; dirty = false; };
     function resize() { const w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr)); if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; } }
 
@@ -221,7 +232,8 @@
       resize(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
       const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
       const back = [cp * sy, sp, cp * cy], right = [cy, 0, -sy], up = cross(back, right), at = view0.at, dist = view0.dist / cam.zoom, R = view0.r;
-      const f = (0.5 * Math.min(W, H * 1.25)) / Math.tan(view0.fov / 2), ox = W / 2, oy = H / 2 + (view0.lift || 0) * H;
+      /* behind a title the scene stands a little right of the middle and a little high, clear of the words and the steps */
+      const f = (0.5 * Math.min(W, H * 1.25)) / Math.tan(view0.fov / 2), ox = W * (bg ? 0.58 : 0.5), oy = H * (bg ? 0.44 : 0.5) + (view0.lift || 0) * H;
       const near = 0.25;
       const pr = (p) => { const d = sub(p, at); return [dot(d, right), dot(d, up), dist - dot(d, back)]; };
       const scr = (v) => [ox + (f * v[0]) / v[2], oy - (f * v[1]) / v[2]];
@@ -245,7 +257,8 @@
       ctx.setLineDash([]);
       /* dots */
       geo.D.forEach((D) => { const v = pr(D.p); if (v[2] < near) return; const s = scr(v), c = rgb(D.c), k = fade(v[2]); ctx.beginPath(); ctx.arc(s[0], s[1], D.r * dpr * clamp(dist / v[2], 0.7, 1.4), 0, TAU); if (D.o.ring) { ctx.lineWidth = 1.4 * dpr; ctx.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${k})`; ctx.stroke(); } else { ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(D.o.a == null ? 1 : D.o.a) * k})`; ctx.fill(); } });
-      /* words, with a thin edge of the ground behind them so lines never run through them */
+      /* words, with a thin edge of the ground behind them so lines never run through them (none behind a title) */
+      if (bg) return;
       const fam = getComputedStyle(host).fontFamily || 'system-ui, sans-serif';
       ctx.lineJoin = 'round';
       geo.T.forEach((T) => {
@@ -263,7 +276,7 @@
       raf = 0; if (!alive) return;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
       /* until the student turns it, the scene sways a little either side of its best view, so its depth shows */
-      if (S.playing) { if (kind.anim) { S.t += dt * (S.speed || 1); dirty = true; } if (spin) { sway += dt; cam.yaw = view0.yaw + 0.16 * Math.sin(sway * 0.42); cam.pitch = view0.pitch + 0.04 * Math.sin(sway * 0.29); } }
+      if (S.playing) { if (kind.anim) { S.t += dt * (S.speed || 1); dirty = true; if (bg) cam.t = S.t; } if (spin) { sway += dt; cam.yaw = view0.yaw + 0.16 * Math.sin(sway * 0.42); cam.pitch = view0.pitch + 0.04 * Math.sin(sway * 0.29); } }
       const t0 = performance.now(); draw(); const ms = performance.now() - t0;
       if (ms > 24 && dpr > 1) { slowT += ms; if (slowT > 400) { dpr = Math.max(1, dpr * 0.8); slowT = 0; } }
       if (kind.anim && S.playing) throttleRead();
@@ -271,9 +284,9 @@
     }
     let readT = 0; const throttleRead = () => { const n = performance.now(); if (n - readT > 160) { readT = n; setRead(); } };
     const kick = () => { if (!raf && alive) raf = requestAnimationFrame(tick); };
-    const setPlay = (on) => { S.playing = on; playB.textContent = on ? 'Pause' : 'Play'; playB.setAttribute('aria-pressed', String(!on)); if (on) { last = 0; kick(); } };
-    setPlay(S.playing);
-    if (!kind.anim && !spin) playB.hidden = true;
+    const setPlay = (on) => { S.playing = on; if (playB) { playB.textContent = on ? 'Pause' : 'Play'; playB.setAttribute('aria-pressed', String(!on)); } if (on) { last = 0; kick(); } };
+    if (!bg) setPlay(S.playing);
+    if (playB && !kind.anim && !spin) playB.hidden = true;
 
     /* ---------- the controls ---------- */
     const onInput = (e) => {
@@ -301,11 +314,11 @@
     host.addEventListener('input', onInput); host.addEventListener('click', onClick);
     /* turning and zooming */
     const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
-    const down = (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = cam.zoom; } };
+    const down = (e) => { if (bg && e.button > 0) return; cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); wake(); kick(); if (ptrs.size === 2 && !bg) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = cam.zoom; } };
     const move = (e) => {
       const p = ptrs.get(e.pointerId); if (!p) return;
       if (ptrs.size === 1) { cam.yaw -= (e.clientX - p[0]) * 0.0085; cam.pitch = clamp(cam.pitch + (e.clientY - p[1]) * 0.0085, -1.45, 1.45); spin = false; }
-      ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+      ptrs.set(e.pointerId, [e.clientX, e.clientY]); wake();
       if (ptrs.size === 2 && pinch0) { const [a, b] = [...ptrs.values()]; cam.zoom = clamp((zoom0 * Math.hypot(a[0] - b[0], a[1] - b[1])) / pinch0, 0.45, 3.2); }
       kick();
     };
@@ -317,9 +330,10 @@
       else if (k === '+' || k === '=') cam.zoom = clamp(cam.zoom * 1.12, 0.45, 3.2); else if (k === '-') cam.zoom = clamp(cam.zoom / 1.12, 0.45, 3.2); else if (k === ' ') setPlay(!S.playing); else used = false;
       if (used) { e.preventDefault(); spin = false; kick(); }
     };
-    const dbl = () => { cam.yaw = view0.yaw; cam.pitch = view0.pitch; cam.zoom = 1; kick(); };
+    const dbl = () => { cam.yaw = view0.yaw; cam.pitch = view0.pitch; cam.zoom = z0; kick(); };
     cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up_); cv.addEventListener('pointercancel', up_);
-    cv.addEventListener('wheel', wheel, { passive: false }); cv.addEventListener('keydown', key); cv.addEventListener('dblclick', dbl);
+    if (!bg) { cv.addEventListener('wheel', wheel, { passive: false }); cv.addEventListener('keydown', key); }
+    cv.addEventListener('dblclick', dbl);
     /* the screen colours, the size, and whether it can be seen */
     const onTheme = () => { COL = pal(); BG = bgOf(); kick(); };
     document.addEventListener('el-theme', onTheme); window.addEventListener('wl-theme', onTheme);
@@ -331,7 +345,7 @@
       S,
       redraw: kick,
       destroy() {
-        alive = false; if (raf) cancelAnimationFrame(raf); raf = 0;
+        alive = false; if (raf) cancelAnimationFrame(raf); raf = 0; clearTimeout(sleepT);
         host.removeEventListener('input', onInput); host.removeEventListener('click', onClick);
         document.removeEventListener('el-theme', onTheme); window.removeEventListener('wl-theme', onTheme); document.removeEventListener('visibilitychange', onVis);
         if (ro) ro.disconnect(); if (io) io.disconnect();

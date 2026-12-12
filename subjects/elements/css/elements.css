@@ -117,8 +117,14 @@ body.gated.nostage .gate { background: radial-gradient(120% 80% at 70% 40%, #0b2
 /* still line drawings from the film, behind the headings (el-art.js): faint, and fading out at their edges */
 .hm-art { position: absolute; z-index: 0; left: 50%; top: -170px; width: min(1320px, 160vw); height: 660px; transform: translateX(-50%); pointer-events: none; }
 .end-art { position: absolute; z-index: 0; left: 50%; top: 0; width: min(1100px, 160vw); height: 100%; transform: translateX(-50%); pointer-events: none; }
-.lp-art { position: absolute; z-index: 0; right: -1%; top: 0; height: 100%; width: auto; aspect-ratio: 1; pointer-events: none; }
-@media (max-width: 900px) { .lp-art { display: none; } }
+/* a lesson's 3D scene (el-explore.js), faint behind its title: still until the student turns it, and fading out
+   towards the words and the steps */
+.lp-x3 { position: absolute; z-index: 0; right: 0; top: 0; bottom: 0; width: min(58%, 680px); opacity: 0; transition: opacity .6s ease;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%), linear-gradient(#000 56%, transparent 94%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 40%), linear-gradient(#000 56%, transparent 94%); mask-composite: intersect; }
+.lp-x3.on { opacity: .55; }
+.lp-x3.on:hover { opacity: .8; }
+@media (max-width: 900px) { .lp-x3 { width: 82%; bottom: 30%; } .lp-x3.on { opacity: .3; } }
 @media (max-width: 760px) { .hm-art, .end-art { opacity: .4; } }
 .ax-word { margin: 0; font: 700 clamp(64px, 10vw, 140px)/.95 var(--sfd); letter-spacing: -.06em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .04em; }
 .ax-tag { margin: .14em 0 .35em; font: 600 clamp(22px, 2.8vw, 40px)/1.1 var(--sfd); letter-spacing: -.025em; }
@@ -243,7 +249,8 @@ body.gated.nostage .gate { background: radial-gradient(120% 80% at 70% 40%, #0b2
 
 /* ---------- a lesson: Watch → Learn → Practise ---------- */
 .lp { position: relative; width: var(--w); margin: 0 auto; padding: clamp(26px, 5.5vh, 60px) 0 clamp(28px, 5vh, 48px); }
-.lp > :not(.lp-art) { position: relative; z-index: 1; }
+.lp > :not(.lp-x3) { position: relative; z-index: 1; }
+.lp-crumb, .lp-num, .lp-t, .lp-sum { width: fit-content; }
 .lp-crumb { margin: 0 0 16px; color: var(--gray); font: 500 14px var(--sf); }
 .lp-crumb a { color: var(--blue); text-decoration: none; }
 .lp-crumb a:hover { text-decoration: underline; }
@@ -251,7 +258,7 @@ body.gated.nostage .gate { background: radial-gradient(120% 80% at 70% 40%, #0b2
 .lp-t { margin: 0; max-width: 14em; font: 700 clamp(36px, 5.2vw, 70px)/1.04 var(--sfd); letter-spacing: -.045em; }
 .qed-mark { color: var(--cyan); font-size: .55em; vertical-align: .35em; }
 .lp-sum { margin: .6em 0 0; max-width: 36em; color: var(--gray); font: 500 clamp(16px, 1.5vw, 20px)/1.45 var(--sf); }
-.steps { list-style: none; padding: 0; margin: 30px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; max-width: 1120px; }
+.steps { list-style: none; padding: 0; margin: 30px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 1040px; }
 .step { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; border-radius: 18px; background: var(--tile2); color: var(--txt); text-decoration: none; transition: background-color .25s ease, transform .3s cubic-bezier(.2,.8,.2,1); }
 .step:active { transform: scale(.98); }
 .step:hover { background: #2c2c2e; }
@@ -266,7 +273,7 @@ body.gated.nostage .gate { background: radial-gradient(120% 80% at 70% 40%, #0b2
 .step.off:not(.on) { opacity: .55; }
 
 .lb { background: var(--light); color: var(--ink); }
-.lb.tab-watch, .lb.tab-explore { background: #000; color: var(--txt); }
+.lb.tab-watch { background: #000; color: var(--txt); }
 .lb-in { width: var(--w); margin: 0 auto; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: clamp(24px, 3.5vw, 48px); align-items: start; padding: 44px 0 88px; }
 .main { min-width: 0; }
 .side { position: sticky; top: 68px; max-height: calc(100vh - 88px); overflow-y: auto; scrollbar-width: thin; }
@@ -280,9 +287,9 @@ body.gated.nostage .gate { background: radial-gradient(120% 80% at 70% 40%, #0b2
 .side-n { color: var(--gray2); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .side-all { display: inline-flex; align-items: center; gap: .15em; min-height: 40px; margin-top: 4px; padding: 0 10px; color: var(--link-l); font-size: 14px; text-decoration: none; }
 .side-all:hover { text-decoration: underline; }
-:is(.tab-watch, .tab-explore) .side ol a:hover, :is(.tab-watch, .tab-explore) .side ol a.on { background: var(--tile2); box-shadow: none; }
-:is(.tab-watch, .tab-explore) :is(.side-c, .side-n) { color: var(--gray); }
-:is(.tab-watch, .tab-explore) .side-all { color: var(--blue); }
+.tab-watch .side ol a:hover, .tab-watch .side ol a.on { background: var(--tile2); box-shadow: none; }
+.tab-watch .side-c, .tab-watch .side-n { color: var(--gray); }
+.tab-watch .side-all { color: var(--blue); }
 
 .sec-t { margin: 0 0 16px; font: 700 clamp(26px, 2.8vw, 36px)/1.1 var(--sfd); letter-spacing: -.035em; }
 * + .sec-t { margin-top: 48px; }
@@ -437,7 +444,7 @@ body.gated.nostage .gate { background: radial-gradient(120% 80% at 70% 40%, #0b2
   .toc button { grid-template-columns: auto auto auto; background: #fff; white-space: nowrap; }
   .side { position: static; max-height: none; overflow: visible; }
   .side-tog { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 10px 16px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); font: 400 15px/1.3 var(--sf); text-align: left; cursor: pointer; }
-  :is(.tab-watch, .tab-explore) .side-tog { background: var(--tile2); color: var(--txt); }
+  .tab-watch .side-tog { background: var(--tile2); color: var(--txt); }
   .side-ar { font-size: 20px; color: var(--gray2); transition: transform .2s; }
   .side.open .side-ar { transform: rotate(90deg); }
   .side-p { display: none; padding-top: 8px; }
@@ -492,7 +499,7 @@ body.gated.nostage .gate { background: radial-gradient(120% 80% at 70% 40%, #0b2
 @media (prefers-reduced-motion: reduce) {
   #view.in, .gate-cap.in, #gate-enter, .prac.won .stamp, .ex-s li { animation: none; }
   .prac.won .stamp { opacity: 1; transform: rotate(-8deg); }
-  .gate, .gate-ui, .lx-t, .cc, .step, .pill, .btn.primary, .gate-ic, .lx-chs button { transition: none; }
+  .gate, .gate-ui, .lx-t, .cc, .step, .pill, .btn.primary, .gate-ic, .lx-chs button, .lp-x3 { transition: none; }
   body.arrive .gn, body.arrive #view { animation: none; }
   .pill:hover, .btn.primary:hover, .pill:active, .btn.primary:active, .step:active, .lx-chs button:active, .gate-ic:active { transform: none; }
   .gate-cap.in { opacity: 1; }

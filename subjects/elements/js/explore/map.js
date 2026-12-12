@@ -1,5 +1,5 @@
-/* Elements — which Explore scene each lesson gets: the kind, its options, a title and one thing to try.
-   Every lesson in el-curriculum.js has one (test/explore.js checks that). IGCSE Core shares the Extended scenes. */
+/* Elements — the 3D scene behind each lesson's title: the kind, its options, a title and one thing to try.
+   Every lesson in el-curriculum.js has one. IGCSE Core shares the Extended scenes. */
 (function () {
   'use strict';
   const X = (k, o, t, tip, p) => ({ k, o, t, tip, p });

@@ -621,13 +621,6 @@
 .qc-hint summary { cursor: pointer; color: var(--link-l); font: 600 14px var(--sf); }
 .qc-hint > div { margin-top: 6px; padding: 10px 14px; border-radius: 12px; background: #f5f5f7; color: var(--ink); font-size: 15.5px; line-height: 1.5; }
 
-/* Explore: the lesson's scene (../../fresh-explore.js) on black, like Watch; white on the white screen */
-.tab-explore .main { --fx-stage: #000; --fx-line: rgba(255,255,255,.16); --fx-acc: #2997ff; --fx-on: #f5f5f7; --fx-on-ink: #1d1d1f; --fx-read: #161617; --fx-btn: rgba(255,255,255,.08); }
-:root[data-theme="light"] .tab-explore .main { --fx-stage: #fff; --fx-line: rgba(0,0,0,.12); --fx-acc: #0071e3; --fx-on: #1d1d1f; --fx-on-ink: #fff; --fx-read: #f5f5f7; --fx-btn: rgba(0,0,0,.04); }
-.tab-explore .fe-h { font: 700 clamp(24px, 2.6vw, 32px)/1.15 var(--sfd); letter-spacing: -.03em; margin-bottom: 14px; }
-.tab-explore .fe-tip { color: var(--txt); font-size: 17px; }
-.tab-explore .fe-tip b { color: var(--blue); }
-.tab-explore .fe-read { color: var(--txt); }
 /* Revise: study methods and games (../../fresh-revise.js) on the grey reading ground */
 .tab-revise .main { --fr-card: #fff; --fr-ink: var(--ink); --fr-acc: #0071e3; --fr-line: rgba(0,0,0,.09); --fr-on: var(--ink); --fr-on-ink: #fff; --fr-soft: #f0f0f3; --fr-field: #fff; --fr-warn: #c9711b; }
 .tab-revise .fr-name { font: 700 clamp(26px, 2.8vw, 36px)/1.1 var(--sfd); letter-spacing: -.035em; }

@@ -47,8 +47,8 @@ html[data-theme="light"] .tw-cont:hover { background: #262a5c; }
 .tw-num { margin: 0; color: var(--dim); font: 500 15px/1.35 var(--f-body); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
 .tw-lp h1 { margin-top: 6px; }
 .tw-lp .glance { margin-top: 26px; padding: 0; border: 0; gap: 12px 16px; }
-/* the steps: six tabs of equal width */
-.tw-lp .glance ol.study { flex: 1 1 760px; max-width: 1120px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+/* the steps: five tabs of equal width */
+.tw-lp .glance ol.study { flex: 1 1 720px; max-width: 1000px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .tw-lp .study li { display: block; min-width: 0; }
 .tw-lp .study li + li::before { display: none; }
 .tw-lp .glance ol.study li > button { width: 100%; min-width: 0; }
@@ -120,8 +120,8 @@ html[data-theme="light"] .tw-cont:hover { background: #262a5c; }
 @media (max-width: 760px) {
   .thead.tw-lp { padding-top: 18px; }
   .tw-lp .glance { margin-top: 20px; }
-  /* on a phone the six steps scroll sideways */
-  .tw-lp .glance ol.study { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; scroll-snap-type: x proximity; }
+  /* on a phone the five steps scroll sideways */
+  .tw-lp .glance ol.study { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; scroll-snap-type: x proximity; }
   .tw-lp .glance ol.study::-webkit-scrollbar { display: none; }
   .tw-lp .glance ol.study li { flex: 0 0 auto; min-width: 118px; scroll-snap-align: start; }
 }
@@ -182,12 +182,19 @@ html[data-theme="light"] .tour-spot { box-shadow: 0 0 0 200vmax var(--tour-dim),
   .topic.tw-lb { display: block; }
 }
 
-/* ---------- Explore and Revise (../../fresh-explore.js, ../../fresh-revise.js) ----------
-   The scene sits on the page's own ground: lines on the night sky, ink lines on the white screen. */
-#pane-explore { --fx-stage: #04050c; --fx-line: rgba(236, 238, 250, 0.14); --fx-acc: #eceefa; --fx-on: #eceefa; --fx-on-ink: #15173a; --fx-read: rgba(236, 238, 250, 0.06); --fx-btn: rgba(236, 238, 250, 0.08); }
-html[data-theme="light"] #pane-explore { --fx-stage: #ffffff; --fx-line: rgba(21, 23, 58, 0.14); --fx-acc: #15173a; --fx-on: #15173a; --fx-on-ink: #ffffff; --fx-read: rgba(21, 23, 58, 0.05); --fx-btn: rgba(21, 23, 58, 0.05); }
-#pane-explore .fe-h { font-family: var(--f-display, inherit); }
-#pane-explore #scene { margin-top: 12px; }
+/* ---------- the topic's 3D scene and Revise (../../fresh-explore.js, ../../fresh-revise.js) ----------
+   The scene sits faintly behind the title, in lines on the night sky (ink on the white screen): still until the student
+   turns it, and fading out towards the words and the steps. */
+.thead.tw-lp { position: relative; }
+.thead.tw-lp > :not(.tw-x3bg) { position: relative; z-index: 1; }
+.tw-lp .crumbs, .tw-lp .tw-num, .tw-lp h1, .tw-lp .lede { width: fit-content; }
+.tw-x3bg { position: absolute; z-index: 0; right: 0; top: 0; bottom: 0; width: min(56%, 660px); opacity: 0; transition: opacity 0.6s ease;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%), linear-gradient(#000 56%, transparent 94%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 40%), linear-gradient(#000 56%, transparent 94%); mask-composite: intersect; }
+.tw-x3bg.on { opacity: 0.55; }
+.tw-x3bg.on:hover { opacity: 0.8; }
+@media (max-width: 760px) { .tw-x3bg { width: 82%; bottom: 30%; } .tw-x3bg.on { opacity: 0.28; } }
+@media (prefers-reduced-motion: reduce) { .tw-x3bg { transition: none; } }
 #pane-revise { --fr-card: var(--tw-card); --fr-ink: var(--ink); --fr-acc: var(--ink); --fr-acc-ink: var(--on-ink); --fr-line: var(--tw-card-line); --fr-on: var(--ink); --fr-on-ink: var(--on-ink); --fr-soft: rgba(236, 238, 250, 0.06); --fr-field: transparent; }
 html[data-theme="light"] #pane-revise { --fr-soft: rgba(21, 23, 58, 0.05); }
 :root { --fr-focus-top: 74px; --fr-pill: #eceefa; --fr-pill-ink: #15173a; }

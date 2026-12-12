@@ -1,4 +1,4 @@
-/* Twistor — which Explore scene each topic gets: the kind, its options, a title and one thing to try.
+/* Twistor — the 3D scene behind each topic's title: the kind, its options, a title and one thing to try.
    Kinds: the shared ones (vec, mech) in ../../fresh-explore-kinds.js; the rest in js/explore/waves.js, elec.js,
    matter.js and space.js. g is 10 N/kg at Key Stage 3, 9.8 at IGCSE and 9.81 at A Level. */
 (function () {

@@ -1,10 +1,10 @@
-/* Elements — the Explore and Revise steps of a lesson.
-   Explore: the lesson's scene (js/explore/map.js), drawn by the engine Elements shares with Twistor
-   (../../fresh-explore.js, ../../fresh-explore-kinds.js; Elements' own kinds in js/explore/). Nothing is loaded until
-   the step is opened, and the scene stops when the student leaves it.
+/* Elements — a lesson's 3D scene, and its Revise step.
+   The scene (js/explore/map.js) sits faintly behind the lesson's title, drawn by the engine Elements shares with Twistor
+   (../../fresh-explore.js, ../../fresh-explore-kinds.js; Elements' own kinds in js/explore/). It is still until the
+   student turns it, and stops when they leave the page.
    Revise: study methods and practice games (../../fresh-revise.js) built from the lesson's own material: its key ideas,
    Formulas taken apart, Think first, Solved in full and its practice generator.
-   A step counts as done once it has been used (el-xr: { x: explored, v: revised }). */
+   Revise counts as done once it has been used (el-xr: { v: revised }; x is from the Explore step there used to be). */
 (function () {
   'use strict';
   /* which file holds each kind of scene (0: the shared kinds) */
@@ -20,21 +20,17 @@
     mark(k, id) { const s = used(); s[k] = s[k] || {}; if (s[k][id]) return false; s[k][id] = 1; EL.put('el-xr', s); return true; }
   };
 
+  /* the way each lesson's scene was last turned, kept while the page is open */
+  const cams = {};
   EL.explore = {
-    /* the scene for lesson t in pane; returns the function that stops it */
-    pane(pane, t, after, onUse) {
-      pane.innerHTML = `<div class="xp-host"><p class="loading">Setting up the scene…</p></div>${after}`;
-      const host = pane.querySelector('.xp-host');
+    /* lesson id's scene in host, behind its title; returns the function that stops it */
+    back(host, id) {
       let h = null, dead = false;
+      if (!host) return () => {};
       engine()
-        .then(() => { const sc = (window.EL_EXPLORE || {})[t.id]; if (!sc) throw new Error('no scene'); const f = FILE[sc.k]; return (f ? once(`js/explore/${f}.js?v=${v()}`) : Promise.resolve()).then(() => sc); })
-        .then((sc) => {
-          if (dead || !host.isConnected) return;
-          h = window.FreshExplore.mount(host, sc, {});
-          const use = () => { if (onUse) onUse(); host.removeEventListener('pointerdown', use); host.removeEventListener('input', use); host.removeEventListener('keydown', use); };
-          host.addEventListener('pointerdown', use); host.addEventListener('input', use); host.addEventListener('keydown', use);
-        })
-        .catch(() => { if (host.isConnected) host.innerHTML = '<p class="loading">The scene could not be loaded. Check your connection and reload the page.</p>'; });
+        .then(() => { const sc = (window.EL_EXPLORE || {})[id]; if (!sc) throw new Error('no scene'); const f = FILE[sc.k]; return (f ? once(`js/explore/${f}.js?v=${v()}`) : Promise.resolve()).then(() => sc); })
+        .then((sc) => { if (dead || !host.isConnected) return; h = window.FreshExplore.mount(host, sc, { bg: true, cam: (cams[id] = cams[id] || {}) }); host.classList.add('on'); })
+        .catch(() => {});
       return () => { dead = true; if (h) h.destroy(); };
     }
   };

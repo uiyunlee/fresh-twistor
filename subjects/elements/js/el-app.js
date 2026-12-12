@@ -7,7 +7,7 @@
   const HAND = { 'ig-quadratic': 18, 'ma-diff1': 17, 'fm-complex1': 17 };
   const LECTURES = (EL.lectureIds = EL.topics.map((t) => t.id));
   const LEN = new Proxy(HAND, { get: (o, k) => o[k] || 17 });
-  const V = (EL.V = '32');
+  const V = (EL.V = '33');
 
   /* written exercises for the lessons a generator cannot mark (proofs and constructions) */
   EL.written = {
@@ -126,7 +126,7 @@
   const unitName = (t) => EL.chapters[t.b].find((c) => c[0] === t.ch)[1];
   /* the lesson to do next in a course: the first one not yet mastered after the last one opened */
   const nextIn = (b) => { const list = EL.ofBook(b).filter((t) => EL.my.takes(t)).concat(EL.ofBook(b).filter((t) => !EL.my.takes(t))), last = EL.P.last && EL.byId[EL.P.last]; if (last && last.b === b && EL.state(last.id) !== 'qed') return last; return list.find((t) => EL.state(t.id) !== 'qed') || list[0]; };
-  const steps = (id) => ({ watch: (EL.P.w[id] || 0) > 300, explore: EL.xr.has('x', id), learn: !!EL.P.r[id], practise: EL.state(id) === 'qed', revise: EL.xr.has('v', id) });
+  const steps = (id) => ({ watch: (EL.P.w[id] || 0) > 300, learn: !!EL.P.r[id], practise: EL.state(id) === 'qed', revise: EL.xr.has('v', id) });
   /* line drawings for the courses */
   const ART = {
     ig: `<svg viewBox="0 0 300 200" aria-hidden="true"><circle cx="120" cy="120" r="60"/><circle cx="180" cy="120" r="60"/><path class="a" d="M120 120H180L150 68Z"/><circle class="d" cx="120" cy="120" r="3.5"/><circle class="d" cx="180" cy="120" r="3.5"/><circle class="d" cx="150" cy="68" r="3.5"/></svg>`,
@@ -301,7 +301,7 @@
     watchIn($$('.unit', view), (es) => es.forEach((e) => { if (e.isIntersecting) tocB.forEach((bt) => bt.classList.toggle('on', 'u-' + bt.dataset.ch === e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' });
   }
 
-  /* ---------- a lesson: Watch → Explore → Learn → Practise → Revise ---------- */
+  /* ---------- a lesson: Watch → Learn → Practise → Revise, with its 3D scene behind the title ---------- */
   function topicPage(view, id, tab, sub) {
     const t = EL.byId[id]; if (!t) return home(view);
     EL.P.last = id; EL.save();
@@ -309,12 +309,13 @@
     const unit = list.filter((x) => x.ch === t.ch), ui = unit.indexOf(t);
     const hasLec = LECTURES.includes(id), gen = EL.gens[id], wr = EL.written[id];
     if (tab === 'read') tab = 'learn';
+    if (tab === 'explore') tab = '';   /* Explore was a step for a few days; its scene now sits behind the title */
     tab = tab || (hasLec ? 'watch' : 'learn');
     const sp = steps(id);
-    const STEPS = [['watch', 'Watch', hasLec ? LEN[id] + '-minute lecture' : 'Lecture coming soon'], ['explore', 'Explore', 'Turn it and change it'], ['learn', 'Learn', 'Key ideas and examples'], ['practise', 'Practise', gen ? 'Endless questions' : wr ? 'Written questions' : 'Coming soon'], ['revise', 'Revise', 'Study methods and games']];
+    const STEPS = [['watch', 'Watch', hasLec ? LEN[id] + '-minute lecture' : 'Lecture coming soon'], ['learn', 'Learn', 'Key ideas and examples'], ['practise', 'Practise', gen ? 'Endless questions' : wr ? 'Written questions' : 'Coming soon'], ['revise', 'Revise', 'Study methods and games']];
     view.innerHTML = `
       <header class="lp" id="lp">
-        <canvas class="lp-art" data-art="${EL.art ? EL.art.forLesson(id) : ''}" aria-hidden="true"></canvas>
+        <div class="lp-x3" aria-hidden="true"></div>
         <p class="lp-crumb"><a href="#book/${t.b}">${esc(B.title)}</a> ${chev} ${esc(unitName(t))}</p>
         <p class="lp-num">Lesson ${EL.num(id)} · ${esc(t.ref)}</p>
         <h1 class="lp-t">${esc(t.title)}${EL.state(id) === 'qed' ? ' <span class="qed-mark" title="Mastered">∎</span>' : ''}</h1>
@@ -342,8 +343,8 @@
     /* on a phone the steps scroll sideways: start with the open one in view */
     const sol = $('.steps', view), son = $('.step.on', sol); if (son && sol.scrollWidth > sol.clientWidth) sol.scrollLeft = Math.max(0, son.offsetLeft - sol.offsetLeft - 24);
     const used = (k) => () => { if (EL.xr.mark(k, id)) refreshSteps(id); };
-    if (tab === 'watch') watch(pane, t, hasLec, nextStep('Next: Explore it yourself', `#t/${id}/explore`));
-    else if (tab === 'explore') cleanup.push(EL.explore.pane(pane, t, nextStep('Next: Learn the key ideas', `#t/${id}/learn`), used('x')));
+    cleanup.push(EL.explore.back($('.lp-x3', view), id));
+    if (tab === 'watch') watch(pane, t, hasLec, nextStep('Next: Learn the key ideas', `#t/${id}/learn`));
     else if (tab === 'revise') cleanup.push(EL.revise.pane(pane, t, sub, next ? `<p class="nextstep"><a class="pill" href="#t/${next.id}">Next lesson: ${esc(next.title)}</a></p>` : '', used('v')));
     else if (tab === 'practise') practise(pane, t, next);
     else learn(pane, t, nextStep('Next: Practise', `#t/${id}/practise`));

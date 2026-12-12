@@ -1104,18 +1104,18 @@ Reply with JSON only: {"questions":[{"q":"…","a":"…","s":["…","…"],"k":[
       return `<button type="button" class="vch" data-seek="${c[0]}">${esc(c[1])} <span>${fmtT(c[0])}</span></button>${steps}`;
     }).join('');
   };
-  /* ---------- study steps: watch → read → derive → practise (each ticks itself) ---------- */
+  /* ---------- study steps: watch → read → derive → practise → revise (each ticks itself) ---------- */
   const topicVid = (id) => { const n = nodes[id] || {}; return n.stub ? (WL.svideos || {})[id] || null : (WL.videos || {})[id] || null; };
-  const studyOf = (id) => { loadLS(); const s = LS.s[id] || {}, sc = pScore(id), np = nprobs(id); return { watch: !!s.v, explore: !!s.x, read: !!s.n, derive: !!s.d, practise: np > 0 && sc.ok >= Math.min(3, np), revise: !!s.rv }; };
+  const studyOf = (id) => { loadLS(); const s = LS.s[id] || {}, sc = pScore(id), np = nprobs(id); return { watch: !!s.v, read: !!s.n, derive: !!s.d, practise: np > 0 && sc.ok >= Math.min(3, np), revise: !!s.rv }; };
   function markStudy(id, k) { loadLS(); const s = (LS.s[id] = LS.s[id] || {}); if (s[k]) return false; s[k] = 1; touchDay(); saveLS(); return true; }
-  /* a topic's six steps, laid out as Elements lays out a lesson: each step is a tab that shows its own part of the page.
+  /* a topic's five steps, laid out as Elements lays out a lesson: each step is a tab that shows its own part of the page.
      [study key, pane, label] */
-  const STEPS = [['watch', 'lesson', 'Watch'], ['explore', 'explore', 'Explore'], ['read', 'notes', 'Learn'], ['derive', 'derive', 'Derive'], ['practise', 'practice', 'Practise'], ['revise', 'revise', 'Revise']];
+  const STEPS = [['watch', 'lesson', 'Watch'], ['read', 'notes', 'Learn'], ['derive', 'derive', 'Derive'], ['practise', 'practice', 'Practise'], ['revise', 'revise', 'Revise']];
   const PANES = STEPS.map((x) => x[1]);
   function studyHTML(id, n, cur) {
     const s = studyOf(id), sc = pScore(id), np = nprobs(id);
     const lm = WL.tlec && WL.tlec.minsOf ? WL.tlec.minsOf(id) : null;
-    const sub = { watch: `<span data-tlmin>${lm ? lm + ' min lecture' : 'the lecture'}</span>`, explore: 'Turn it and change it', revise: 'Study methods and games', read: NOTES[id] ? 'Notes and examples' : 'Notes soon', derive: n.steps ? n.steps.length + ' steps' : 'Outline', practise: np ? (sc.tried ? `${sc.ok} of ${np} right` : np + ' problems') : 'Soon' };
+    const sub = { watch: `<span data-tlmin>${lm ? lm + ' min lecture' : 'the lecture'}</span>`, revise: 'Study methods and games', read: NOTES[id] ? 'Notes and examples' : 'Notes soon', derive: n.steps ? n.steps.length + ' steps' : 'Outline', practise: np ? (sc.tried ? `${sc.ok} of ${np} right` : np + ' problems') : 'Soon' };
     return `<ol class="study" role="tablist" aria-label="Steps in this topic">${STEPS.map(([k, p, t], i) => `<li class="${s[k] ? 'done' : ''}" role="presentation"><button type="button" role="tab" id="tt-${p}" data-pane="${p}" aria-controls="pane-${p}" aria-selected="${p === cur}"><i aria-hidden="true">${s[k] ? '✓' : i + 1}</i><span><b>${t}</b><small>${sub[k]}</small></span>${s[k] ? '<span class="sr"> (done)</span>' : ''}</button></li>`).join('')}</ol>`;
   }
   const refreshStudy = (id) => { const el = $('.study', view); if (!el || !nodes[id]) return; const on = el.querySelector('[aria-selected="true"]'); el.outerHTML = studyHTML(id, nodes[id], on ? on.dataset.pane : 'lesson'); };
@@ -1174,9 +1174,14 @@ Reply with JSON only: {"questions":[{"q":"…","a":"…","s":["…","…"],"k":[
         <div class="tlx-bar"><ol class="tlx-chs" id="tlx-chs" aria-label="Chapters of the lecture"></ol><a class="tlx-full" href="#tl-${id}">Chapters, transcript and your notes</a></div>
       </div>`;
     const afterLec = `${WL.concept && WL.concept.has(id) ? WL.concept.slot('post') : ''}<div class="gd-slot" data-gd="start"></div>${WL.lecIndex ? WL.lecIndex.banner(id) : ''}`;
-    /* Watch: the lecture. Explore: the topic's 3D scene, and the live simulation where there is one. Derive: the idea, the derivation and where it breaks */
-    const watchBody = `${lecBox(false)}${afterLec}`;
-    const exploreBody = `<div class="tw-x3" id="tw-x3"></div>${n.anim ? `<h2 class="sec">The live simulation</h2><p class="sec-sub">The same physics with its own sliders.</p><div id="scene" class="scene-host"></div>` : ''}`;
+    /* Watch: the lecture (and the live sliders). Derive: the idea, the derivation and where it breaks */
+    const watchBody = n.stub ? `${lecBox(false)}${afterLec}` : `
+      <div class="mtabs" role="tablist" aria-label="How to view this topic">
+        <button type="button" role="tab" id="tab-watch" aria-selected="true" aria-controls="watch"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>Watch <small data-tlmin>the lecture</small></button>
+        ${n.anim ? `<button type="button" role="tab" id="tab-explore" aria-selected="false" aria-controls="scene"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6"/><circle cx="5" cy="4" r="1.8" fill="currentColor"/><circle cx="11" cy="8" r="1.8" fill="currentColor"/><circle cx="7" cy="12" r="1.8" fill="currentColor"/></svg>Explore <small>live sliders</small></button>` : ''}
+      </div>
+      ${lecBox(true)}
+      <div id="scene" class="scene-host" role="tabpanel" aria-labelledby="tab-explore" hidden></div>${afterLec}`;
     const deriveBody = n.stub ? `
       ${n.steps ? '' : '<div class="stubnote"><b>The full derivation is still in production.</b> The lecture, the Notes and the practice problems are complete.</div>'}
       ${n.steps ? `<h2 class="sec" id="deriv-h">Derivation</h2>
@@ -1198,6 +1203,7 @@ Reply with JSON only: {"questions":[{"q":"…","a":"…","s":["…","…"],"k":[
     /* laid out like an Elements lesson: the steps along the top, the unit's topics down the left, one step's page at a time */
     view.innerHTML = `
       <header class="thead tw-lp" style="--lane:${sd.colour};--hue:${st.hue}">
+        <div class="tw-x3bg" aria-hidden="true"></div>
         <nav class="crumbs" aria-label="Breadcrumb"><a href="#${tr.stageHash}${st.id}">${esc(st.name)}</a><span>›</span><span>${esc(U.name)}</span></nav>
         <p class="tw-num">Topic ${esc(U.num)}.${U.i + 1}${ref ? ` · <span title="Cambridge syllabus reference">${esc(ref.replace(' · ', ' '))}</span>` : ''}</p>
         <h1>${esc(n.title)}</h1>
@@ -1211,7 +1217,6 @@ Reply with JSON only: {"questions":[{"q":"…","a":"…","s":["…","…"],"k":[
         </div>
         <article>
           <div class="pane" id="pane-lesson" role="tabpanel" aria-labelledby="tt-lesson"${pane === 'lesson' ? '' : ' hidden'}>${WL.concept && WL.concept.has(id) ? WL.concept.slot('pre') : pretestHTML(id)}${watchBody}</div>
-          <div class="pane" id="pane-explore" role="tabpanel" aria-labelledby="tt-explore"${pane === 'explore' ? '' : ' hidden'}>${exploreBody}</div>
           <div class="pane" id="pane-notes" role="tabpanel" aria-labelledby="tt-notes"${pane === 'notes' ? '' : ' hidden'}>${notesHTML(id, n)}${NOTES[id] ? '<i class="sentinel" data-end="n"></i>' : ''}</div>
           <div class="pane" id="pane-derive" role="tabpanel" aria-labelledby="tt-derive"${pane === 'derive' ? '' : ' hidden'}>${fyIn(deriveBody)}</div>
           <div class="pane" id="pane-practice" role="tabpanel" aria-labelledby="tt-practice"${pane === 'practice' ? '' : ' hidden'}>${practiceHTML(id, n)}</div>
@@ -1284,9 +1289,10 @@ Reply with JSON only: {"questions":[{"q":"…","a":"…","s":["…","…"],"k":[
     scenes.push({ destroy() { if (LEC) { LEC.P.kill(); LEC = null; } } });
     if (WL.ai) refreshAI(); if (WL.tutor) WL.tutor.setTopic(tutorTopic(n));
     /* under each step's page, a button to the next step; it brings the steps back into view */
-    const NEXT = { lesson: ['explore', 'Next: Explore it yourself'], explore: ['notes', 'Next: Learn it from the notes'], notes: ['derive', 'Next: Derive it'], derive: ['practice', 'Next: Practise'], practice: ['revise', 'Next: Revise it your way'] };
-    /* Explore and Revise are built the first time they are opened */
-    let x3 = null, rv = null;
+    const NEXT = { lesson: ['notes', 'Next: Learn it from the notes'], notes: ['derive', 'Next: Derive it'], derive: ['practice', 'Next: Practise'], practice: ['revise', 'Next: Revise it your way'] };
+    /* the topic's 3D scene, faint behind its title; Revise is built the first time it is opened */
+    if (WL.x3) { const bgx = WL.x3.back($('.tw-x3bg', view), id); scenes.push({ destroy: bgx }); }
+    let rv = null;
     const reviseData = () => {
       const d = NOTES[id] || {}, dp = DEEP[id] || {}, kt = (WL.keyterms || {})[id] || [];
       const first = (t) => { const s0 = String(t).split(/(?<=[.;])\s/)[0]; return s0.length > 130 ? s0.slice(0, 127) + '…' : s0; };
@@ -1300,7 +1306,6 @@ Reply with JSON only: {"questions":[{"q":"…","a":"…","s":["…","…"],"k":[
       return { id, title: n.title, store: 'wl-rv', ideas, cards, pairs, orders, cardsHref: WL.cards && WL.cards.count(id) ? '#cards-' + id : '', render: typeset, onDone: () => studied('rv') };
     };
     const opened = (pn) => {
-      if (pn === 'explore' && !x3 && WL.x3) { x3 = WL.x3.pane($('#tw-x3', view), id, () => studied('x')); scenes.push({ destroy() { if (x3) x3(); } }); if (n.anim && !explore && WL.Scene) { explore = new WL.Scene($('#scene', view), n.anim, { try: n.try }); scenes.push(explore); } }
       if (pn === 'revise' && !rv && WL.x3) { rv = WL.x3.revise($('#tw-rv', view), reviseData()); scenes.push({ destroy() { if (rv) rv(); } }); }
     };
     const showPane = (pn) => {
