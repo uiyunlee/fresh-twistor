@@ -97,7 +97,6 @@ uniform int uA, uB;
 uniform mat4 uVP;
 uniform vec3 uEye, uCR, uCU, uCF;
 uniform vec4 uPtr, uPulse;
-uniform vec4 uQ4; uniform vec3 uC4; uniform float uD4;
 out vec3 vCol;
 const float PI = 3.14159265, TAU = 6.28318531;
 struct F { vec3 p; vec3 c; float s; };
@@ -545,12 +544,6 @@ void main() {
       r.s = mix(a.s, b.s, e);
     }
   }
-  /* on Enter the world turns through a fourth dimension: (x, y, z, 0) about the point in view, turned in the x–w and then
-     the y–w plane, seen in perspective from w = uD4 */
-  if (uQ4.y != 0.0 || uQ4.w != 0.0) {
-    vec3 q = r.p - uC4; float x = q.x * uQ4.x, w = q.x * uQ4.y, y = q.y * uQ4.z - w * uQ4.w; w = q.y * uQ4.w + w * uQ4.z;
-    r.p = uC4 + vec3(x, y, q.z) * (uD4 / max(uD4 - w, 0.2 * uD4));
-  }
   vec4 cl = uVP * vec4(r.p, 1.0);
   if (cl.w < 0.05) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vCol = vec3(0.0); return; }
   vec2 nd = cl.xy / cl.w;
@@ -794,14 +787,13 @@ void main() {
       if (pulse) { const age = (now - pulse.t0) / 1000; if (age > 1.4) pulse = null; else pu = [pulse.x, pulse.y, age, 1 - age / 1.4]; }
       // the outro: everything rushes past
       let warp = 0, fade = o.intro && !REDUCED && FROZEN == null ? ease((Tf - T0) / 1.2) : 1;
-      let q4 = 0; if (outroAt) { const q = Math.min(1, (now - outroAt) / 1800); warp = 0.6 * q * q * (3 - 2 * q); q4 = ease(q / 0.8); fade *= 1 - ease((q - 0.5) / 0.5); }
+      if (outroAt) { const q = Math.min(1, (now - outroAt) / 1800); warp = q * q * (3 - 2 * q); fade *= 1 - ease((q - 0.5) / 0.5); }
       const flash = s.a === 8 && s.b === 0 ? 0.09 * Math.exp(-Math.pow((s.mix - 0.47) / 0.05, 2)) : 0;
 
       gl.bindVertexArray(vao);
       gl.useProgram(PP.p); const u = PP.u;
       gl.uniform1f(u.uN, N); gl.uniform1i(u.uA, s.a); gl.uniform1i(u.uB, s.b); gl.uniform1f(u.uTA, s.ta); gl.uniform1f(u.uTB, s.tb);
       gl.uniform1f(u.uMix, s.mix); gl.uniform1f(u.uTime, Tf); gl.uniform1f(u.uPx, H / (2 * ty)); gl.uniform1f(u.uAsp, as);
-      gl.uniform4f(u.uQ4, Math.cos(1.25 * q4), Math.sin(1.25 * q4), Math.cos(0.8 * q4), Math.sin(0.8 * q4)); gl.uniform3fv(u.uC4, at); gl.uniform1f(u.uD4, 0.6 * Math.hypot(eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]));
       gl.uniform1f(u.uWarp, warp); gl.uniform1f(u.uFade, fade); gl.uniform1f(u.uMaxPx, maxPx); gl.uniformMatrix4fv(u.uVP, false, VP);
       gl.uniform3fv(u.uEye, eye); gl.uniform3fv(u.uCR, xr); gl.uniform3fv(u.uCU, yu); gl.uniform3fv(u.uCF, [-zf[0], -zf[1], -zf[2]]);
       gl.uniform4f(u.uPtr, ptr.x, ptr.y, ptr.s, 0.075); gl.uniform4fv(u.uPulse, pu);

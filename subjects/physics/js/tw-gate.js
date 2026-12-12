@@ -34,9 +34,7 @@
     if (!sim || REDUCED) { hide(); return; }
     g.classList.add('leaving');
     sim.outro(() => {
-      /* the film has turned through a fourth dimension; the page comes forward out of it */
       document.body.classList.remove('locked'); window.scrollTo(0, 0);
-      document.body.classList.add('arrive'); setTimeout(() => document.body.classList.remove('arrive'), 1300);
       g.classList.add('gone');
       setTimeout(hide, 1100);
     });
